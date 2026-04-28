@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>批量搜索工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 15px;
+        }
+        
+        .input-section textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .input-section textarea::placeholder {
+            color: #aaa;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+        
+        .search-engine-select {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-engine-select label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .search-engine-select select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .search-engine-select select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(235, 51, 73, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .results-section {
+            margin-top: 20px;
+        }
+        
+        .results-section h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: inline-block;
+        }
+        
+        .search-list {
+            list-style: none;
+        }
+        
+        .search-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .search-item:hover {
+            background: #f0f2f5;
+            transform: translateX(5px);
+        }
+        
+        .search-item.visited {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            opacity: 0.8;
+        }
+        
+        .search-item-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        
+        .search-item-number {
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .search-item.visited .search-item-number {
+            background: #4caf50;
+        }
+        
+        .search-item-text {
+            font-size: 15px;
+            color: #333;
+            word-break: break-word;
+        }
+        
+        .search-item.visited .search-item-text {
+            color: #666;
+            text-decoration: line-through;
+        }
+        
+        .visited-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #4caf50;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .search-item-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+        
+        .btn-open {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-open:hover {
+            background: #5568d3;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 16px;
+        }
+        
+        @media (max-width: 600px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-engine-select {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .search-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .search-item-actions {
+                width: 100%;
+            }
+            
+            .search-item-actions .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 批量搜索工具</h1>
+            <p>输入多个搜索词，一键批量搜索，轻松管理查看状态</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <label for="searchInput">输入搜索内容（用空格或回车分隔多个搜索词）</label>
+                <textarea 
+                    id="searchInput" 
+                    placeholder="例如：&#10;Python 教程&#10;JavaScript 入门&#10;CSS 样式技巧&#10;&#10;或者：Python 教程 JavaScript 入门"
+                ></textarea>
+            </div>
+            
+            <div class="controls">
+                <div class="search-engine-select">
+                    <label for="searchEngine">搜索引擎：</label>
+                    <select id="searchEngine">
+                        <option value="baidu">百度</option>
+                        <option value="bing">必应</option>
+                        <option value="google">Google</option>
+                        <option value="duckduckgo">DuckDuckGo</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" id="startSearchBtn">
+                    <span>📋</span> 生成搜索列表
+                </button>
+                
+                <button class="btn btn-success" id="openAllBtn" disabled>
+                    <span>🚀</span> 全部打开
+                </button>
+                
+                <button class="btn btn-warning" id="openBatchBtn" disabled>
+                    <span>📦</span> 分批打开
+                </button>
+                
+                <button class="btn btn-info" id="copyLinksBtn" disabled>
+                    <span>📋</span> 复制链接
+                </button>
+                
+                <button class="btn btn-danger" id="clearBtn" disabled>
+                    <span>🗑️</span> 清空
+                </button>
+            </div>
+            
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <span>总搜索词：</span>
+                    <span class="stat-value" id="totalCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>已查看：</span>
+                    <span class="stat-value" id="visitedCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>未查看：</span>
+                    <span class="stat-value" id="unvisitedCount">0</span>
+                </div>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <div class="empty-state" id="emptyState">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <p>输入搜索词，点击"生成搜索列表"开始</p>
+                </div>
+                
+                <ul class="search-list" id="searchList" style="display: none;"></ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const searchEngines = {
+            baidu: {
+                name: '百度',
+                url: 'https://www.baidu.com/s?wd=',
+                icon: '🔴'
+            },
+            bing: {
+                name: '必应',
+                url: 'https://www.bing.com/search?q=',
+                icon: '🔵'
+            },
+            google: {
+                name: 'Google',
+                url: 'https://www.google.com/search?q=',
+                icon: '🟢'
+            },
+            duckduckgo: {
+                name: 'DuckDuckGo',
+                url: 'https://duckduckgo.com/?q=',
+                icon: '🟡'
+            }
+        };
+        
+        let searchItems = [];
+        let visitedItems = new Set();
+        
+        const searchInput = document.getElementById('searchInput');
+        const searchEngine = document.getElementById('searchEngine');
+        const startSearchBtn = document.getElementById('startSearchBtn');
+        const openAllBtn = document.getElementById('openAllBtn');
+        const openBatchBtn = document.getElementById('openBatchBtn');
+        const copyLinksBtn = document.getElementById('copyLinksBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const searchList = document.getElementById('searchList');
+        const emptyState = document.getElementById('emptyState');
+        const stats = document.getElementById('stats');
+        const totalCount = document.getElementById('totalCount');
+        const visitedCount = document.getElementById('visitedCount');
+        const unvisitedCount = document.getElementById('unvisitedCount');
+        
+        function parseSearchInput(input) {
+            if (!input || !input.trim()) {
+                return [];
+            }
+            
+            const lines = input.split(/[\n\r]+/);
+            const items = [];
+            
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                if (trimmedLine) {
+                    const parts = trimmedLine.split(/\s+/);
+                    parts.forEach(part => {
+                        if (part.trim()) {
+                            items.push(part.trim());
+                        }
+                    });
+                }
+            });
+            
+            const uniqueItems = [];
+            const seen = new Set();
+            
+            items.forEach(item => {
+                if (!seen.has(item)) {
+                    seen.add(item);
+                    uniqueItems.push(item);
+                }
+            });
+            
+            return uniqueItems;
+        }
+        
+        function getSearchUrl(query) {
+            const engine = searchEngines[searchEngine.value];
+            return engine.url + encodeURIComponent(query);
+        }
+        
+        function updateStats() {
+            const total = searchItems.length;
+            const visited = visitedItems.size;
+            const unvisited = total - visited;
+            
+            totalCount.textContent = total;
+            visitedCount.textContent = visited;
+            unvisitedCount.textContent = unvisited;
+        }
+        
+        function renderSearchList() {
+            if (searchItems.length === 0) {
+                searchList.style.display = 'none';
+                emptyState.style.display = 'block';
+                stats.style.display = 'none';
+                openAllBtn.disabled = true;
+                openBatchBtn.disabled = true;
+                copyLinksBtn.disabled = true;
+                clearBtn.disabled = true;
+                return;
+            }
+            
+            searchList.style.display = 'block';
+            emptyState.style.display = 'none';
+            stats.style.display = 'flex';
+            openAllBtn.disabled = false;
+            openBatchBtn.disabled = false;
+            copyLinksBtn.disabled = false;
+            clearBtn.disabled = false;
+            
+            searchList.innerHTML = '';
+            
+            searchItems.forEach((item, index) => {
+                const isVisited = visitedItems.has(index);
+                
+                const li = document.createElement('li');
+                li.className = 'search-item' + (isVisited ? ' visited' : '');
+                li.dataset.index = index;
+                
+                li.innerHTML = `
+                    <div class="search-item-content">
+                        <span class="search-item-number">${index + 1}</span>
+                        <span class="search-item-text">
+                            ${item}
+                            ${isVisited ? '<span class="visited-badge">✓ 已查看</span>' : ''}
+                        </span>
+                    </div>
+                    <div class="search-item-actions">
+                        <button class="btn btn-small btn-open" data-index="${index}">
+                            🔗 打开搜索
+                        </button>
+                    </div>
+                `;
+                
+                searchList.appendChild(li);
+            });
+            
+            updateStats();
+        }
+        
+        function openSearchItem(index) {
+            const query = searchItems[index];
+            const url = getSearchUrl(query);
+            window.open(url, '_blank');
+            
+            if (!visitedItems.has(index)) {
+                visitedItems.add(index);
+                renderSearchList();
+            }
+        }
+        
+        startSearchBtn.addEventListener('click', () => {
+            const input = searchInput.value;
+            searchItems = parseSearchInput(input);
+            visitedItems = new Set();
+            
+            if (searchItems.length === 0) {
+                alert('请输入至少一个搜索词！');
+                return;
+            }
+            
+            renderSearchList();
+        });
+        
+        searchEngine.addEventListener('change', () => {
+            visitedItems = new Set();
+            renderSearchList();
+        });
+        
+        searchList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-open');
+            if (btn) {
+                const index = parseInt(btn.dataset.index);
+                openSearchItem(index);
+            }
+        });
+        
+        openAllBtn.addEventListener('click', () => {
+            const unvisitedIndices = searchItems
+                .map((_, index) => index)
+                .filter(index => !visitedItems.has(index));
+            
+            if (unvisitedIndices.length === 0) {
+                alert('所有搜索词都已查看过了！');
+                return;
+            }
+            
+            const BATCH_SIZE = 5;
+            
+            let message = `共有 ${unvisitedIndices.length} 个未查看的搜索项。\n\n`;
+            message += `⚠️ 浏览器限制：一次点击最多只能打开 ${BATCH_SIZE} 个标签页，否则会被拦截。\n\n`;
+            message += `建议选择以下方式：\n`;
+            message += `1. 使用「分批打开」功能，手动点击按钮分批打开\n`;
+            message += `2. 使用「复制链接」功能，自己粘贴到浏览器\n`;
+            message += `3. 继续使用全部打开（每次打开 ${BATCH_SIZE} 个）\n\n`;
+            
+            const batches = [];
+            for (let i = 0; i < unvisitedIndices.length; i += BATCH_SIZE) {
+                batches.push(unvisitedIndices.slice(i, i + BATCH_SIZE));
+            }
+            
+            message += `将分为 ${batches.length} 批打开，每批 ${BATCH_SIZE} 个。\n`;
+            message += `点击确定打开第 1 批，之后需要手动继续。`;
+            
+            if (!confirm(message)) return;
+            
+            const firstBatch = batches[0];
+            firstBatch.forEach(index => {
+                const query = searchItems[index];
+                const url = getSearchUrl(query);
+                window.open(url, '_blank');
+                
+                if (!visitedItems.has(index)) {
+                    visitedItems.add(index);
+                }
+            });
+            
+            renderSearchList();
+            
+            const remainingBatches = batches.slice(1);
+            if (remainingBatches.length > 0) {
+                setTimeout(() => {
+                    alert(`第 1 批已打开！\n\n还有 ${remainingBatches.length} 批未打开。\n\n请点击「分批打开」按钮继续打开剩余的批次。`);
+                }, 500);
+            }
+        });
+        
+        openBatchBtn.addEventListener('click', () => {
+            const unvisitedIndices = searchItems
+                .map((_, index) => index)
+                .filter(index => !visitedItems.has(index));
+            
+            if (unvisitedIndices.length === 0) {
+                alert('所有搜索词都已查看过了！');
+                return;
+            }
+            
+            const BATCH_SIZE = 5;
+            const batches = [];
+            
+            for (let i = 0; i < unvisitedIndices.length; i += BATCH_SIZE) {
+                batches.push(unvisitedIndices.slice(i, i + BATCH_SIZE));
+            }
+            
+            let batchInfo = `当前还有 ${unvisitedIndices.length} 个未查看的搜索项\n`;
+            batchInfo += `分为 ${batches.length} 批，每批最多 ${BATCH_SIZE} 个\n\n`;
+            
+            batches.forEach((batch, i) => {
+                const items = batch.map(idx => searchItems[idx]).join('、');
+                batchInfo += `第 ${i + 1} 批 (${batch.length}个): ${items.substring(0, 30)}${items.length > 30 ? '...' : ''}\n`;
+            });
+            
+            batchInfo += `\n点击确定打开第 1 批`;
+            
+            if (!confirm(batchInfo)) return;
+            
+            const firstBatch = batches[0];
+            firstBatch.forEach(index => {
+                const query = searchItems[index];
+                const url = getSearchUrl(query);
+                window.open(url, '_blank');
+                
+                if (!visitedItems.has(index)) {
+                    visitedItems.add(index);
+                }
+            });
+            
+            renderSearchList();
+            
+            const remainingBatches = batches.slice(1);
+            if (remainingBatches.length > 0) {
+                setTimeout(() => {
+                    alert(`第 1 批已打开！\n\n还有 ${remainingBatches.length} 批未打开。\n\n请再次点击「分批打开」按钮继续打开下一批。`);
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    alert('🎉 所有批次都已打开！');
+                }, 500);
+            }
+        });
+        
+        copyLinksBtn.addEventListener('click', async () => {
+            const unvisitedIndices = searchItems
+                .map((_, index) => index)
+                .filter(index => !visitedItems.has(index));
+            
+            if (unvisitedIndices.length === 0) {
+                alert('所有搜索词都已查看过了！');
+                return;
+            }
+            
+            let linksText = `🔍 批量搜索链接 (共 ${unvisitedIndices.length} 个)\n`;
+            linksText += `━━━━━━━━━━━━━━━━━━━━\n\n`;
+            
+            unvisitedIndices.forEach((index, i) => {
+                const query = searchItems[index];
+                const url = getSearchUrl(query);
+                linksText += `${i + 1}. ${query}\n`;
+                linksText += `   ${url}\n\n`;
+            });
+            
+            try {
+                await navigator.clipboard.writeText(linksText);
+                
+                const confirmMark = confirm(
+                    `✅ 已复制 ${unvisitedIndices.length} 个搜索链接到剪贴板！\n\n` +
+                    `你可以：\n` +
+                    `1. 粘贴到记事本查看\n` +
+                    `2. 逐个点击链接打开\n\n` +
+                    `是否同时标记这些搜索词为「已查看」？`
+                );
+                
+                if (confirmMark) {
+                    unvisitedIndices.forEach(index => {
+                        visitedItems.add(index);
+                    });
+                    renderSearchList();
+                    alert('✅ 已标记所有搜索词为「已查看」');
+                }
+            } catch (err) {
+                alert('❌ 复制失败，请手动复制：\n\n' + linksText);
+            }
+        });
+        
+        clearBtn.addEventListener('click', () => {
+            searchItems = [];
+            visitedItems = new Set();
+            searchInput.value = '';
+            renderSearchList();
+        });
+        
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                startSearchBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
